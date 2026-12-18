@@ -1,0 +1,15 @@
+# Virtual Environment (Sabse zaroori - isko kabhi GitHub par nahi bhejte)
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# SQLite Database (Local data aur user passwords safe rakhne ke liye)
+instance/
+*.db
+*.sqlite3
+
+# Environment variables & VS Code local settings
+.env
+.vscode/

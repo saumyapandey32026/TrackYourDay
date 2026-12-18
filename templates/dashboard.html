@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">📌 Dashboard — Week {{ current_week }} ({{ current_year }})</h2>
+
+<div class="row g-4">
+    <!-- Left Column: Daily Entry Form -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white fw-bold">
+                + Add Today's Study Log
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="date" class="form-control" value="{{ today_date }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Study Hours</label>
+                        <input type="number" step="0.5" min="0" max="24" name="hours" class="form-control" placeholder="e.g. 4.5" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kya Naya Seekha? (Topics / Notes)</label>
+                        <textarea name="what_i_learned" rows="3" class="form-control" placeholder="Flask routes, SQLite relationships..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save Entry</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Current Week Graph -->
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-dark text-white fw-bold">
+                📊 This Week's Study Hours Graph
+            </div>
+            <div class="card-body">
+                {% if logs %}
+                    <canvas id="weeklyChart" height="120"></canvas>
+                {% else %}
+                    <p class="text-muted text-center my-5">Is week abhi tak koi entry nahi hai. Left side se pehli entry add karo!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Section: Current Week Table -->
+<div class="card shadow-sm border-0 mt-4 mb-5">
+    <div class="card-header bg-white fw-bold">
+        📋 Week {{ current_week }} Study Table
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-striped table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date</th>
+                    <th>Day</th>
+                    <th>Hours Studied</th>
+                    <th>What I Learned</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.date.strftime('%d %b %Y') }}</td>
+                    <td>{{ log.date.strftime('%A') }}</td>
+                    <td><span class="badge bg-success fs-6">{{ log.hours }} hrs</span></td>
+                    <td>{{ log.what_i_learned }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-3">No logs recorded for this week yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+
+<!-- Chart.js Script to render Current Week Graph -->
+{% if logs %}
+<script>
+    const ctx = document.getElementById('weeklyChart').getContext('2d');
+    const weekLabels = JSON.parse('{{ chart_labels | tojson | safe }}');
+    const weekData = JSON.parse('{{ chart_data | tojson | safe }}');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: weekLabels,
+            datasets: [{
+                label: 'Hours Studied',
+                data: weekData,
+                backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}
+
